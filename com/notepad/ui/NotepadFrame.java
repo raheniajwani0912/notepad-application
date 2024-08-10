@@ -1,7 +1,8 @@
 package com.notepad.ui;
 
-import javax.swing.*;
-import java.awt.*;
+import java.awt.BorderLayout;
+import javax.swing.JFrame;
+import javax.swing.JMenuBar;
 
 public class NotepadFrame extends JFrame{
 	private EditorPanel editorPanel;
@@ -10,7 +11,7 @@ public class NotepadFrame extends JFrame{
 		this.editorPanel=new EditorPanel();
 		add(editorPanel,BorderLayout.CENTER);
 
-		JMenuBar menuBar = new MenuBar();
+		JMenuBar menuBar = new MenuBar(editorPanel);
 		setJMenuBar(menuBar);
 	}
 }
