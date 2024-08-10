@@ -1,6 +1,7 @@
 package com.notepad.ui;
 import java.awt.*;
 import javax.swing.*;
+import java.awt.event.*;
 
 public class FindReplaceDialog extends JDialog{
 	private EditorPanel editorPanel;
@@ -33,6 +34,8 @@ public class FindReplaceDialog extends JDialog{
 
 			panel.add(replaceLabel);
 			panel.add(replaceTextField);
+
+			
 		}
 
 		JPanel buttonPanel=new JPanel();
@@ -47,9 +50,58 @@ public class FindReplaceDialog extends JDialog{
 
 			 buttonPanel.add(replaceButton);
 			 buttonPanel.add(replaceAllButton);
+
+			 replaceButton.addActionListener(new ActionListener(){
+				@Override
+				public void actionPerformed(ActionEvent e){
+					replace();
+				}
+			});
+			replaceAllButton.addActionListener(new ActionListener(){
+				@Override
+				public void actionPerformed(ActionEvent e){
+					replaceAll();
+				}
+			});
 		}
+		findButton.addActionListener(new ActionListener(){
+				@Override
+				public void actionPerformed(ActionEvent e){
+					findNext();
+				}
+		});
 		add(panel,BorderLayout.CENTER);
 		add(buttonPanel,BorderLayout.SOUTH);
+	}
+	private void findNext(){
+		String findText= this.findTextField.getText();
+		String text= this.editorPanel.getTextArea().getText();
+		int caretPosition = this.editorPanel.getTextArea().getCaretPosition();
+		int searchIndex= text.indexOf(findText,caretPosition);
+		if(searchIndex!=-1){
+			this.editorPanel.getTextArea().setSelectionStart(searchIndex);
+			this.editorPanel.getTextArea().setSelectionEnd(searchIndex + findText.length());
+
+		} else{
+			JOptionPane.showMessageDialog(this,"Text not found!");
+		}
+	}
+	private void replace(){
+		String findText= this.findTextField.getText();
+		String replaceText= this.replaceTextField.getText();
+		String selectedText = this.editorPanel.getTextArea().getSelectedText();
+		if(selectedText != null && selectedText.equals(findText)){
+			this.editorPanel.getTextArea().replaceSelection(replaceText);
+		}
+		this.findNext();
+	}
+	private void replaceAll(){
+		String findText= this.findTextField.getText();
+		String replaceText = this.replaceTextField.getText();
+		String text=this.editorPanel.getTextArea().getText();
+		text= text.replace(findText,replaceText);
+		this.editorPanel.getTextArea().setText(text);
+		JOptionPane.showMessageDialog(this,"All occurenece have been replaced!");
 	}
 
 
