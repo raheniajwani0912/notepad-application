@@ -2,20 +2,27 @@ package com.notepad.ui;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.io.File;
+import javax.swing.JFileChooser;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.undo.UndoManager;
+import javax.swing.*;
+import com.notepad.util.FileHandler;
 
 public class MenuBar extends JMenuBar{
 	private EditorPanel editorPanel;
 	private UndoManager undoManager;
+	private FileHandler fileHandler;
+	private File currentFile;
 
 	public MenuBar(EditorPanel editorPanel){
 
 		this.editorPanel = editorPanel;
 		this.undoManager = new UndoManager();
 		editorPanel.getTextArea().getDocument().addUndoableEditListener(undoManager);
+		this.fileHandler = new FileHandler();
 
 		this.createOpenMenu();
 		this.createEditMenu();
@@ -30,6 +37,53 @@ public class MenuBar extends JMenuBar{
 		fileMenu.add(saveItem);
 		fileMenu.add(saveAsItem);
 		add(fileMenu);
+
+		openItem.addActionListener(new ActionListener(){
+			@Override
+			public void actionPerformed(ActionEvent e){
+				openFile();
+			}
+		});
+		saveItem.addActionListener(new ActionListener(){
+			@Override
+			public void actionPerformed(ActionEvent e){
+				saveFile(false);
+			}
+		});
+		saveAsItem.addActionListener(new ActionListener(){
+			@Override
+			public void actionPerformed(ActionEvent e){
+				saveFile(true);
+			}
+		});
+	}
+	private void openFile(){
+		JFileChooser fileChooser = new JFileChooser();
+		int result= fileChooser.showOpenDialog(this);
+		if(result == JFileChooser.APPROVE_OPTION){
+			File file = fileChooser.getSelectedFile();
+			try{
+				String content= fileHandler.openFile(file);
+				this.editorPanel.getTextArea().setText(content);
+				this.currentFile = file;
+			}catch(Exception e){
+				e.printStackTrace();
+				JOptionPane.showMessageDialog(null,"Error while opening the file");
+			}
+		}
+	} 
+	private void saveFile(boolean saveAs){
+		if(saveAs || currentFile == null){
+			JFileChooser fileChooser = new JFileChooser();
+			int result= fileChooser.showSaveDialog(this);
+			if(result== JFileChooser.APPROVE_OPTION){
+				File file= fileChooser.getSelectedFile();
+				this.fileHandler.saveFile(file,editorPanel.getTextArea().getText());
+			}
+		}
+		else{
+			fileHandler.saveFile(currentFile,editorPanel.getTextArea().getText());
+		}
 	}
 	private void createEditMenu(){
 		JMenu editMenu=new JMenu("Edit");
