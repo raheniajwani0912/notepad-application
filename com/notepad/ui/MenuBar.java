@@ -105,5 +105,13 @@ public class MenuBar extends JMenuBar{
 		settingsMenu.add(preferencesItem);
 		add(settingsMenu);
 
+		preferencesItem.addActionListener(new ActionListener(){
+			@Override 
+			public void actionPerformed(ActionEvent e){
+				PreferencesDialog preferencesDialog= new PreferencesDialog( editorPanel);
+				preferencesDialog.setVisible(true);
+			}
+		});
+
 	}
 }
