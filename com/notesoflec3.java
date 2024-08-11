@@ -1,0 +1,1 @@
+stradegy is a behavioral design pattern that lets you define family of algorithsm ,put each of them into a seperate class make their object interchangable

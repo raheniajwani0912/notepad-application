@@ -7,10 +7,17 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 
 public class FileHandler{
-	public void saveFile(File file,String content){
+	private EncryptionStrategy encryptionStrategy;
+
+	public FileHandler(EncryptionStrategy encryptionStrategy){
+		this.encryptionStrategy=encryptionStrategy;
+	}
+
+	public void saveFile(File file,String content,boolean shouldEncrypt){
 		try{
 			FileOutputStream fileOutputStream = new FileOutputStream(file);
-			fileOutputStream.write(content.getBytes());
+			String encryptedContent= shouldEncrypt ? encryptionStrategy.encrypt(content) : content;
+			fileOutputStream.write(encryptedContent.getBytes());
 			fileOutputStream.close();
 
 		}catch(FileNotFoundException e){
@@ -19,7 +26,7 @@ public class FileHandler{
 			e.printStackTrace();
 		}
 	}
-	public String openFile(File file){
+	public String openFile(File file,boolean shouldDecrypt){
 		try{
 			StringBuffer text=new StringBuffer();
 			FileInputStream fileInputStream = new FileInputStream(file);
@@ -28,7 +35,7 @@ public class FileHandler{
 				text.append((char)character);
 			}
 			fileInputStream.close();
-			return text.toString();
+			return shouldDecrypt ? encryptionStrategy.decrypt(text.toString()) : text.toString();
 		}catch(FileNotFoundException e){
 			e.printStackTrace();
 		}catch(IOException e){

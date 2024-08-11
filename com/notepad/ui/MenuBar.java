@@ -9,7 +9,9 @@ import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.undo.UndoManager;
 import javax.swing.*;
+import com.notepad.util.*;
 import com.notepad.util.FileHandler;
+import com.notepad.util.EncryptionStrategy;
 
 public class MenuBar extends JMenuBar{
 	private EditorPanel editorPanel;
@@ -22,7 +24,8 @@ public class MenuBar extends JMenuBar{
 		this.editorPanel = editorPanel;
 		this.undoManager = new UndoManager();
 		editorPanel.getTextArea().getDocument().addUndoableEditListener(undoManager);
-		this.fileHandler = new FileHandler();
+		EncryptionStrategy encryptionStrategy = new CeaserCipher(3);
+		this.fileHandler = new FileHandler(encryptionStrategy);
 
 		this.createOpenMenu();
 		this.createEditMenu();
@@ -63,7 +66,8 @@ public class MenuBar extends JMenuBar{
 		if(result == JFileChooser.APPROVE_OPTION){
 			File file = fileChooser.getSelectedFile();
 			try{
-				String content= fileHandler.openFile(file);
+				boolean shouldDecrypt = file.getName().endsWith(".ra") ? true : false;
+				String content= fileHandler.openFile(file,shouldDecrypt);
 				this.editorPanel.getTextArea().setText(content);
 				this.currentFile = file;
 			}catch(Exception e){
@@ -78,11 +82,17 @@ public class MenuBar extends JMenuBar{
 			int result= fileChooser.showSaveDialog(this);
 			if(result== JFileChooser.APPROVE_OPTION){
 				File file= fileChooser.getSelectedFile();
-				this.fileHandler.saveFile(file,editorPanel.getTextArea().getText());
+				if(!file.getName().endsWith(".rs")){
+					JOptionPane.showMessageDialog(this,"Only .ra file can be saved");
+					return;
+				}
+				this.fileHandler.saveFile(file,editorPanel.getTextArea().getText(),true);
+				this.currentFile = file;
 			}
 		}
 		else{
-			fileHandler.saveFile(currentFile,editorPanel.getTextArea().getText());
+			boolean shouldEncrypt = currentFile.getName().endsWith(".ra") ? true : false;
+			fileHandler.saveFile(currentFile,editorPanel.getTextArea().getText(),shouldEncrypt);
 		}
 	}
 	private void createEditMenu(){
